@@ -834,7 +834,7 @@ $("mb").onclick=openMenu;
  sp.onclick=done;setTimeout(done,1800)})();
 render();
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(window._peo&&document.body.contains(window._peo)&&window._peo._commit)window._peo._commit();save()}});window.addEventListener("pagehide",save);
-const LP_MSG="Hej Kochanie 😘\n\nWidzę, że ktoś tu chyba bardzo tęskni za swoim Kotkiem, skoro cały czas ogląda nasze wspólne piękne zdjęcie 💜\n\nPrzykro mi, że nie mogę być teraz obok Ciebie, przytulić Cię i dać Ci buziaczka.\nPamiętaj jednak, że nawet kiedy nie ma mnie przy Tobie teraz, całym serduszkiem jestem przy Tobie 😘\n\nKocham Cię bardzo, bardzo mocno i już nie mogę się doczekać kiedy Cię zobaczę 😘\nTwój ukochany Kotek 💜";
+const LP_MSG="Hej Kochanie 😘\n\nWidzę, że ktoś tu chyba bardzo tęskni za swoim Kotkiem, skoro cały czas ogląda nasze wspólne piękne zdjęcie 💜\n\nPrzykro mi, że nie mogę być teraz obok Ciebie, przytulić Cię i dać Ci buziaka.\nPamiętaj jednak, że nawet gdy mnie nie ma to całym serduszkiem zawsze jestem blisko Ciebie 😘\n\nKocham Cię bardzo, bardzo mocno i już nie mogę się doczekać kiedy Cię zobaczę 😘\n\nTwój ukochany Kotek 💜";
 function lovePhoto(){let st={n:0,t:4};try{const r=JSON.parse(localStorage.getItem("sprzedaz-lp-v1")||"null");if(r&&r.t>0&&r.n>=0)st=r}catch(e){}
  st.n++;let msg=false;if(st.n>=st.t){msg=true;st.n=0;st.t=8+Math.floor(Math.random()*6)}
  try{localStorage.setItem("sprzedaz-lp-v1",JSON.stringify(st))}catch(e){}
