@@ -76,7 +76,7 @@ header.sub .lg,header.sub .hr{min-height:44px}
 .sxd{color:var(--ac);font-size:30px;font-weight:700;line-height:1;margin:0 1px}
 .sxr.bad{animation:sxs .4s}
 @keyframes sxs{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
-.lgn{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+.lgn{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
 .lgf{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
 .lgf input{padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:17px;text-align:center}
 .lgf input:focus{outline:2px solid var(--ac);border-color:transparent}
@@ -937,8 +937,11 @@ async function syncPass(){
   const lr=await sbf("/rest/v1/docs?select=key,updated_at");if(!lr.ok)throw new Error("odczyt "+lr.status);
   const remote={};(await lr.json()).forEach(x=>remote[x.key]=x.updated_at);
   const safe=syncSafe();let applied=false;
-  if(remote.days===undefined&&localStorage.getItem(DK)===null&&!localStorage.getItem("sprzedaz-seed-v4")&&safe){
-   try{writeLocal("days",seedDays());localStorage.setItem("sprzedaz-seed-v4","1");days=JSON.parse(localStorage.getItem(DK));applied=true}catch(e){}}
+  const lraw0=localStorage.getItem(DK),localEmpty=lraw0===null||lraw0==="[]"||lraw0==="null";
+  if(localEmpty&&!localStorage.getItem("sprzedaz-seed-v4")&&safe){
+   let remoteEmpty=remote.days===undefined;
+   if(!remoteEmpty){const rr0=await sbf("/rest/v1/docs?select=data&key=eq.days");if(rr0.ok){const j0=await rr0.json();remoteEmpty=!j0.length||!Array.isArray(j0[0].data)||j0[0].data.length===0}}
+   if(remoteEmpty){try{writeLocal("days",seedDays());localStorage.setItem("sprzedaz-seed-v4","1");days=JSON.parse(localStorage.getItem(DK));applied=true}catch(e){}}}
   for(const k of Object.keys(SK)){
    for(let at=0;at<5;at++){
     const lraw=localStorage.getItem(SK[k].lk),hasL=lraw!==null;
@@ -994,7 +997,7 @@ function showLogin(msg){if(document.querySelector(".lgn"))return;
   try{await sbAuth("password",{email:(SBEMAIL||em.value).trim(),password:pw.value});o.remove();setStat("busy");schedSync(50)}
   catch(x){er.textContent=x.auth?(x.status===400?"Nieprawidłowy e-mail lub kod.":"Błąd logowania: "+x.message):"Brak połączenia z internetem."}
   bt.disabled=false;bt.textContent="Wejdź"};
- setTimeout(()=>(em.style.display==="none"?pw:(em.value?pw:em)).focus(),80)}
+ setTimeout(()=>(em.style.display==="none"?pw:(em.value?pw:em)).focus(),performance.now()<2500?1900:80)}
 function syncView(b){
  b.appendChild(mkEl("div","sh","Synchronizacja")).style.margin="14px 0 8px";
  const st=mkEl("div","");st.id="sync-st";st.style.cssText="font-size:13px;color:var(--mut);margin-bottom:8px;line-height:1.4";st.textContent=statText();b.appendChild(st);
@@ -1007,7 +1010,7 @@ setInterval(()=>{if(SESS&&!document.hidden)syncPass()},4000);
 window.addEventListener("online",()=>schedSync(300));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)schedSync(300)});
 window.addEventListener("focus",()=>schedSync(300));
-if(SESS)schedSync(400);else setTimeout(()=>showLogin(),1800);
+if(SESS)schedSync(400);else showLogin();
 window._sync={SM:()=>SM,mergeKey,baseOf,syncPass,SESS:()=>SESS};
 /* ===== /SYNC ===== */
 </script>
