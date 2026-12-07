@@ -819,7 +819,7 @@ function openMenu(){
  const tw=mkEl("div","tm");
  const ex=mkEl("div","ac"),eh=mkEl("button","ah","Ustawienia"),eb=mkEl("div","acb");let eo=false;eb.style.display="none";eh.setAttribute("aria-expanded","false");eh.style.marginTop="8px";
  eh.onclick=()=>{eo=!eo;ex.classList.toggle("open",eo);eb.style.display=eo?"":"none";eh.setAttribute("aria-expanded",eo?"true":"false")};
- themeView(eb);picView(eb);syncView(eb);tilesView(eb);dataView(eb,o);ex.append(eh,eb);tw.appendChild(ex);
+ themeView(eb);picView(eb);tilesView(eb);dataView(eb,o);syncView(eb);ex.append(eh,eb);tw.appendChild(ex);
  pn.append(h,sc,tw,mkEl("div","mfoot","by Kotek with love 4 Dzióbek 💜"));o.appendChild(pn);document.body.appendChild(o);
 }
 function migLotr(){const O="ŁOTR",N="LOTR",nas=CATS.find(c=>c.id==="nas");const had=nas.items.includes(O)||nas.pp[O]!==undefined||!!PH["nas|"+O]||days.some(d=>d.sales.some(x=>x.c==="nas"&&x.i===O));
