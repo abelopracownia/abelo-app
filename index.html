@@ -35,6 +35,17 @@ body.sorting{cursor:grabbing}
 .pc{position:relative}
 .pb{width:100%;aspect-ratio:1;border:1px solid var(--bd);border-radius:14px;overflow:hidden;padding:0;background:var(--card);display:block}
 .pb.np{background:#8a8a8f;border-color:transparent}
+.sth2{padding:16px 16px 8px;color:var(--ac);font-size:13px;letter-spacing:.04em}
+.stg .pb{cursor:pointer}
+.stc .stn{font-size:12px;line-height:1.25;text-align:center;margin:6px 2px 4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:30px}
+.stc .stq{display:block;margin:0 auto;min-width:54px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
+.stc input.stq{width:72px;text-align:center;border-color:var(--ac);outline:0}
+.stc.z .pb{filter:grayscale(1) brightness(.4)}
+.stc.z .stq{color:var(--mut)}
+.pv .zs{filter:grayscale(1) brightness(.4)}
+.pv img{width:100%;max-height:60vh;object-fit:contain}
+.pv .sname{text-align:center;font-size:17px;margin:12px 0 2px;font-weight:600}
+.pv .sgray{width:100%;aspect-ratio:1;background:#8a8a8f;border-radius:14px}
 .pb img{width:100%;height:100%;object-fit:cover;display:block}
 .pb:active{outline:2px solid var(--ac)}
 .pc .bd{position:absolute;top:6px;right:6px;min-width:24px;height:24px;border-radius:12px;background:var(--ac);color:var(--acx);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 7px;pointer-events:none}
@@ -214,7 +225,7 @@ header.sub .lg,header.sub .hr{min-height:44px}
 .hub{padding:8px 16px 24px}
 .hlogo{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 0}
 .hlogo img{width:min(52vw,210px);height:auto;opacity:.95}
-.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .hcard{height:150px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:12px;gap:3px;text-align:left;min-width:0}
 .hcard:active{border-color:var(--ac)}
 .hcard svg{width:30px;height:30px;color:var(--ac);margin-bottom:auto}
@@ -277,6 +288,10 @@ const KEY="sprzedaz-v1";
 const CK="sprzedaz-cats-v1";
 function ordCats(o){if(!Array.isArray(o))return;const f=c=>{const i=o.indexOf(c.id);return i<0?999:i};CATS.sort((a,b)=>f(a)-f(b))}
 try{const r=JSON.parse(localStorage.getItem(CK)||"null");if(r){(r.custom||[]).forEach(id=>{if(!CATS.find(c=>c.id===id))CATS.push({id,n:"Kategoria",p:0,items:[],custom:true})});CATS.forEach(c=>{if(r.names&&r.names[c.id])c.n=r.names[c.id]});ordCats(r.order)}}catch(e){}
+const STKK="sprzedaz-stock-v1";let STK={};try{STK=JSON.parse(localStorage.getItem(STKK)||"{}")||{}}catch(e){}if(typeof STK!=="object"||Array.isArray(STK))STK={};
+function svSTK(){try{localStorage.setItem(STKK,JSON.stringify(STK))}catch(e){warnSave()}}
+function soldMap(){const m={};days.forEach(d=>d.sales.forEach(x=>{const k=x.c+"|"+x.i;m[k]=(m[k]||0)+1}));return m}
+const stkQty=(k,sm)=>Math.max(0,(+STK[k]||0)-((sm||soldMap())[k]||0));
 let PH={};const PHK="sprzedaz-photos-v1";try{PH=JSON.parse(localStorage.getItem(PHK)||"{}")||{}}catch(e){}
 const IK="sprzedaz-items-v1";
 try{const r=JSON.parse(localStorage.getItem(IK)||"null");if(r)CATS.forEach(c=>{if(Array.isArray(r[c.id]))c.items=r[c.id]})}catch(e){}
@@ -287,10 +302,10 @@ const DK="sprzedaz-days-v1";let days=null,openId=null,creating=false,delId=null;
 let nasPrice=0;
 try{days=JSON.parse(localStorage.getItem(DK)||"null")}catch(e){}
 if(!Array.isArray(days)){days=[];try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o.length)days.push({id:Date.now(),name:"Dotychczasowa sprzedaż",sales:o})}}catch(e){}}
-const TLK="sprzedaz-tiles-v1";const TK3=["sales","proj","notes"];
-function ldTL(r){if(Array.isArray(r.ord)){const o=r.ord.filter(k=>TK3.includes(k));TK3.forEach(k=>{if(!o.includes(k))o.push(k)});TL.ord=o}TL.pic=!!r.pic}
+const TLK="sprzedaz-tiles-v1";const TK3=["sales","proj","notes","stock"];
+function ldTL(r){if(Array.isArray(r.ord)){const o=r.ord.filter(k=>TK3.includes(k));TK3.forEach(k=>{if(!o.includes(k))o.push(k)});TL.ord=o}TL.pic=!!r.pic;if(r.stock)TL.stock=String(r.stock)}
 function svTL(){try{localStorage.setItem(TLK,JSON.stringify(TL))}catch(e){}}
-let TL={sales:"Sprzedaż",proj:"Projekty",notes:"Notatnik"};try{const r=JSON.parse(localStorage.getItem(TLK)||"null");if(r){if(r.sales)TL.sales=String(r.sales);if(r.proj)TL.proj=String(r.proj);if(r.notes)TL.notes=String(r.notes);ldTL(r)}}catch(e){}
+let TL={sales:"Sprzedaż",proj:"Projekty",notes:"Notatnik",stock:"Stock"};try{const r=JSON.parse(localStorage.getItem(TLK)||"null");if(r){if(r.sales)TL.sales=String(r.sales);if(r.proj)TL.proj=String(r.proj);if(r.notes)TL.notes=String(r.notes);ldTL(r)}}catch(e){}
 const NK="sprzedaz-notes-v1";let nts=[];try{nts=JSON.parse(localStorage.getItem(NK)||"[]")||[]}catch(e){}if(!Array.isArray(nts))nts=[];
 const PRK="sprzedaz-projects-v1";let projs=[];try{projs=JSON.parse(localStorage.getItem(PRK)||"[]")||[]}catch(e){}
 if(!Array.isArray(projs))projs=[];
@@ -353,6 +368,7 @@ function render(){
  if(sect===null){renderHub();return}
  if(sect==="proj"){renderProj();return}
  if(sect==="notes"){renderNotes();return}
+ if(sect==="stock"){renderStock();return}
  if(openId===null){renderHome();return}
  $("tot").textContent=sales.reduce((a,s)=>a+s.p,0)+" zł";
  $("ttl").style.display="";$("tabs").style.display="";$("bk").style.display="";$("tl").textContent="Utarg";
@@ -425,10 +441,34 @@ const SVG_P='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function hideTot(h){$("tot").parentElement.style.display=h?"none":""}
 function tilesView(b){
  b.appendChild(mkEl("div","sh","Nazwy kafelków")).style.margin="16px 0 8px";
- [["sales","Kafelek 1"],["proj","Kafelek 2"],["notes","Kafelek 3"]].forEach(([k,lb])=>{const l=mkEl("label","fld");
+ [["sales","Kafelek 1"],["proj","Kafelek 2"],["notes","Kafelek 3"],["stock","Kafelek 4"]].forEach(([k,lb])=>{const l=mkEl("label","fld");
   const i=document.createElement("input");i.setAttribute("aria-label",lb);i.type="text";i.maxLength=20;i.value=TL[k];i.oninput=()=>{if(i.value.trim()){TL[k]=i.value.trim();try{localStorage.setItem(TLK,JSON.stringify(TL))}catch(e){}}};
   i.onchange=()=>{if(!i.value.trim())i.value=TL[k];render()};l.appendChild(i);b.appendChild(l)});
 }
+const SVG_K='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>';
+function stkTotal(){const sm=soldMap();let t=0;CATS.forEach(c=>c.items.forEach(i=>{t+=stkQty(c.id+"|"+i,sm)}));return t}
+function stockPhoto(c,i,q){const ph=PH[c.id+"|"+i];const o=mkEl("div","ov mid"),pn=mkEl("div","dp pv");o.onclick=e=>{if(e.target===o)o.remove()};
+ if(ph){const im=document.createElement("img");im.src=ph;im.alt=i;if(q<=0)im.className="zs";pn.appendChild(im)}else{const g=mkEl("div","sgray");if(q<=0)g.classList.add("zs");pn.appendChild(g)}
+ pn.appendChild(mkEl("div","sname",i));o.appendChild(pn);document.body.appendChild(o)}
+let stkCat=null;
+function renderStock(){
+ $("ttl").style.display="";$("tabs").style.display="";$("bk").style.display="";hideTot(true);$("ttl").textContent=TL.stock;
+ const v=$("view");v.innerHTML="";const sm=soldMap();
+ if(!CATS.find(c=>c.id===stkCat))stkCat=CATS[0].id;
+ const t=$("tabs");t.innerHTML="";
+ CATS.forEach(c=>{const b=mkEl("button",c.id===stkCat?"on":"",c.n);const n=c.items.reduce((a,i)=>a+stkQty(c.id+"|"+i,sm),0);b.appendChild(mkEl("span","",n));b.onclick=()=>{stkCat=c.id;render()};t.appendChild(b)});
+ CATS.filter(c=>c.id===stkCat).forEach(c=>{const g=mkEl("div","pg stg");
+  c.items.forEach(i=>{const key=c.id+"|"+i,q=stkQty(key,sm);const cd=mkEl("div","pc stc"+(q<=0?" z":""));
+   const b=mkEl("button","pb");b.setAttribute("aria-label",i);b.onclick=()=>stockPhoto(c,i,q);
+   const ph=PH[key];if(ph){const im=document.createElement("img");im.src=ph;im.alt="";im.draggable=false;b.appendChild(im)}else b.classList.add("np");
+   const sq=mkEl("button","stq",String(q));sq.setAttribute("aria-label","Ilość: "+i);
+   sq.onclick=()=>{const inp=document.createElement("input");inp.type="number";inp.inputMode="numeric";inp.min="0";inp.step="1";inp.className="stq";inp.value=q;let dn=0;
+    const fin=ok=>{if(dn)return;dn=1;if(ok){const n=parseInt(inp.value,10);if(isFinite(n)&&n>=0){STK[key]=n+(soldMap()[key]||0);svSTK()}}render()};
+    inp.onblur=()=>fin(true);inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape"){dn=0;fin(false)}};
+    sq.replaceWith(inp);inp.focus();inp.select()};
+   cd.append(b,mkEl("div","stn",i),sq);g.appendChild(cd)});
+  v.appendChild(g)});
+ const eb=mkEl("button","danger","Edytuj produkty");eb.onclick=openProdEditor;v.appendChild(eb)}
 function viewPhoto(p,ix){
  const o=mkEl("div","ov mid"),pn=mkEl("div","dp pv");o.onclick=e=>{if(e.target===o)o.remove()};
  const im=document.createElement("img");im.src=p.photos[ix];im.alt="";pn.appendChild(im);
@@ -492,10 +532,10 @@ function renderHub(){
  
  const cs=mkEl("div","hcards");
  const open=projs.filter(p=>!p.done).length;
- (TL.ord||TK3).map(k=>({sales:["sales",TL.sales,SVG_S,days.length+(days.length===1?" dzień":" dni")],proj:["proj",TL.proj,SVG_P,open+" w toku"],notes:["notes",TL.notes,SVG_N,nts.length+" "+plN(nts.length,"wpis","wpisy","wpisów")]})[k]).forEach(([k,t,ic,sub])=>{
+ (TL.ord||TK3).map(k=>({sales:["sales",TL.sales,SVG_S,days.length+(days.length===1?" dzień":" dni")],proj:["proj",TL.proj,SVG_P,open+" w toku"],notes:["notes",TL.notes,SVG_N,nts.length+" "+plN(nts.length,"wpis","wpisy","wpisów")],stock:["stock",TL.stock,SVG_K,stkTotal()+" szt."]})[k]).forEach(([k,t,ic,sub])=>{
   const c=mkEl("button","hcard");c.dataset.k=k;c.innerHTML=ic;c.appendChild(mkEl("b","",t));c.appendChild(mkEl("small","",sub));
   c.onclick=()=>{sect=k;openId=null;openP=null;pcreating=false;openN=null;ncreating=false;render();window.scrollTo(0,0)};cs.appendChild(c)});
- makeSortable(cs,{item:".hcard",horiz:true,handle:()=>true,drop:els=>{TL.ord=els.map(x=>x.dataset.k);svTL();render()}});
+ makeSortable(cs,{item:".hcard",horiz:true,grid:true,handle:()=>true,drop:els=>{TL.ord=els.map(x=>x.dataset.k);svTL();render()}});
  w.appendChild(cs);v.appendChild(w);
 }
 const pTot=p=>parseFloat(p.price)||0;
@@ -599,7 +639,7 @@ function renderHome(){
   const ey=mkEl("button","eye");ey.setAttribute("aria-label","Podsumowanie dnia");ey.innerHTML=EYE;ey.onclick=()=>showDay(d);
   r.append(n,ey,sw,x);w.appendChild(r)});
  makeSortable(w,{item:".row",handle:t=>!t.closest("button,input")||!!t.closest(".name"),drop:els=>{const ids=els.map(x=>+x.dataset.id).reverse();const nd=ids.map(i=>days.find(d=>d.id===i)).filter(Boolean);if(nd.length===days.length){days=nd;save()}render()}});
- if(!creating){v.appendChild(w);const eb=mkEl("button","danger","Edytuj produkty");eb.onclick=openProdEditor;v.appendChild(eb)}
+ if(!creating){v.appendChild(w)}
 }
 $("bk").onclick=()=>{if(sect==="notes"){if(openN!==null)openN=null;else{sect=null;ncreating=false}}else if(sect==="proj"){if(openP!==null)openP=null;else{sect=null;pcreating=false}}else if(openId!==null){openId=null;confirmReset=false}else sect=null;render();window.scrollTo(0,0)};
 function setStyle(k){if(k==="premium")document.documentElement.setAttribute("data-style","premium");else document.documentElement.removeAttribute("data-style");try{localStorage.setItem("sprzedaz-style",k)}catch(e){}}
@@ -619,15 +659,15 @@ function makeSortable(box,cfg){box._sc=cfg;if(box._si)return;box._si=1;
   const mv=ev=>{if(Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8)stop()};
   document.addEventListener("pointermove",mv,true);document.addEventListener("pointerup",stop,true);document.addEventListener("pointercancel",stop,true);
   tm=setTimeout(()=>{stop();startSort(box,it,sx,sy)},420)})}
-function startSort(box,it,px,py){const cf=box._sc,hz=!!cf.horiz;SORTING=true;let cx=px,cy=py;
+function startSort(box,it,px,py){const cf=box._sc,gr=!!cf.grid,hz=!!cf.horiz&&!gr;SORTING=true;let cx=px,cy=py;
  const r0=it.getBoundingClientRect(),gx=px-r0.left,gy=py-r0.top;
  let sc=null;if(hz)sc=box;else{let a=box.parentElement;while(a&&a!==document.body){const o=getComputedStyle(a).overflowY;if((o==="auto"||o==="scroll")&&a.scrollHeight>a.clientHeight){sc=a;break}a=a.parentElement}if(!sc)sc=document.scrollingElement}
  it.classList.add("dragging");document.body.classList.add("sorting");try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
  const kids=()=>[...box.children].filter(x=>x.matches(cf.item));
  const place=()=>{it.style.transform="";const p=hz?cx:cy,bf=[],af=[];
-  kids().forEach(o=>{if(o===it)return;const r=o.getBoundingClientRect();const m=hz?r.left+r.width/2:r.top+r.height/2;(m<p?bf:af).push(o)});
+  kids().forEach(o=>{if(o===it)return;const r=o.getBoundingClientRect();const m=hz?r.left+r.width/2:r.top+r.height/2;const bb=gr?(r.bottom<cy||(r.top<=cy&&r.left+r.width/2<cx)):(m<p);(bb?bf:af).push(o)});
   const want=[...bf,it,...af],cur=kids();if(want.some((x,i)=>x!==cur[i])){bf.forEach(o=>it.before(o));af.slice().reverse().forEach(o=>it.after(o))}
-  const r=it.getBoundingClientRect();it.style.transform=hz?"translate("+(cx-gx-r.left)+"px,0)":"translate(0,"+(cy-gy-r.top)+"px)"};
+  const r=it.getBoundingClientRect();it.style.transform=gr?"translate("+(cx-gx-r.left)+"px,"+(cy-gy-r.top)+"px)":hz?"translate("+(cx-gx-r.left)+"px,0)":"translate(0,"+(cy-gy-r.top)+"px)"};
  let raf=0;const tick=()=>{if(sc){const r=sc===document.scrollingElement?{top:0,bottom:innerHeight,left:0,right:innerWidth}:sc.getBoundingClientRect();const p=hz?cx:cy,lo=hz?r.left:r.top,hi=hz?r.right:r.bottom;let d=0;if(p<lo+50)d=-9;else if(p>hi-50)d=9;if(d){if(hz)sc.scrollLeft+=d;else sc.scrollTop+=d;place()}}raf=requestAnimationFrame(tick)};
  const mv=e=>{cx=e.clientX;cy=e.clientY;place()},tmv=e=>{e.preventDefault()};
  const end=()=>{cancelAnimationFrame(raf);document.removeEventListener("pointermove",mv,true);document.removeEventListener("pointerup",end,true);document.removeEventListener("pointercancel",end,true);document.removeEventListener("touchmove",tmv,{capture:true});
@@ -676,7 +716,7 @@ function buildBackup(){return{app:"abelo-sprzedaz",v:1,at:new Date().toISOString
  cats:{names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)},
  items:Object.fromEntries(CATS.map(c=>[c.id,c.items])),
  prices:{p:Object.fromEntries(CATS.filter(c=>c.p!==null).map(c=>[c.id,c.p])),pp:CATS.find(c=>c.id==="nas").pp},
- photos:PH,style:document.documentElement.getAttribute("data-style")==="premium"?"premium":"classic"}}
+ photos:PH,stock:STK,style:document.documentElement.getAttribute("data-style")==="premium"?"premium":"classic"}}
 function applyBackup(o){
  const keep=CATS.filter(c=>!c.custom);CATS.length=0;keep.forEach(c=>CATS.push(c));
  ((o.cats&&o.cats.custom)||[]).forEach(id=>{if(typeof id==="string"&&!CATS.find(c=>c.id===id))CATS.push({id,n:"Kategoria",p:0,items:[],custom:true})});
@@ -690,6 +730,7 @@ function applyBackup(o){
  days=o.days.filter(d=>d&&typeof d.name==="string"&&Array.isArray(d.sales)).map((d,k)=>({id:(typeof d.id==="number"?d.id:Date.now()+k),name:d.name,off:!!d.off,
   sales:d.sales.filter(x=>x&&typeof x.c==="string"&&typeof x.i==="string"&&isFinite(x.p)).map(x=>({c:x.c,i:x.i,p:+x.p}))}));
  PH={};if(o.photos&&typeof o.photos==="object")for(const k in o.photos){if(typeof o.photos[k]==="string"&&o.photos[k].indexOf("data:image/")===0)PH[k]=o.photos[k]}
+ STK={};if(o.stock&&typeof o.stock==="object")for(const k in o.stock){const v=Number(o.stock[k]);if(isFinite(v))STK[k]=v}svSTK();
  setStyle(o.style==="classic"?"classic":"premium");
  if(o.tiles&&typeof o.tiles==="object"){if(typeof o.tiles.sales==="string"&&o.tiles.sales.trim())TL.sales=o.tiles.sales;if(typeof o.tiles.proj==="string"&&o.tiles.proj.trim())TL.proj=o.tiles.proj;if(typeof o.tiles.notes==="string"&&o.tiles.notes.trim())TL.notes=o.tiles.notes;ldTL(o.tiles);try{localStorage.setItem(TLK,JSON.stringify(TL))}catch(e){}}
  if(Array.isArray(o.nts))nts=o.nts.filter(n=>n&&typeof n.title==="string").map((n,k)=>({id:typeof n.id==="number"?n.id:Date.now()+k,title:n.title,text:String(n.text||""),tasks:(Array.isArray(n.tasks)?n.tasks:[]).filter(t=>t&&typeof t.t==="string").map(t=>({t:t.t,done:!!t.done}))}));
@@ -797,11 +838,12 @@ function prodView(b,o){
    if(d.pi){const v=parseFloat(d.pi.value);if(!isNaN(v)&&v>=0)d.c.p=v}
    const map=new Map(),seen=new Set(),out=[],npp={};
    d.items.forEach(it=>{const n=it.n.trim();if(!n)return;if(it.o&&it.o!==n)map.set(it.o,n);if(!seen.has(n)){seen.add(n);out.push(n);if(d.c.pp)npp[n]=it.pr>=0?it.pr:0;if(it.ph)nph[d.c.id+"|"+n]=it.ph}});
-   if(map.size)days.forEach(dy=>dy.sales.forEach(s=>{if(s.c===d.c.id&&map.has(s.i))s.i=map.get(s.i)}));
+   if(map.size){days.forEach(dy=>dy.sales.forEach(s=>{if(s.c===d.c.id&&map.has(s.i))s.i=map.get(s.i)}));map.forEach((nw,old)=>{const ko=d.c.id+"|"+old,kn=d.c.id+"|"+nw;if(ko in STK){if(!(kn in STK))STK[kn]=STK[ko];delete STK[ko]}});svSTK()}
    d.c.items=out;if(d.c.pp)d.c.pp=npp;
   });
    {const ord=D.filter(d=>!d.del).map(d=>d.c);CATS.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b))}
    PH=nph;try{localStorage.setItem(PHK,JSON.stringify(PH))}catch(e){}
+   {const ok=new Set();CATS.forEach(c=>c.items.forEach(i=>ok.add(c.id+"|"+i)));Object.keys(STK).forEach(k=>{if(!ok.has(k))delete STK[k]});svSTK()}
   try{localStorage.setItem(CK,JSON.stringify({names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)}))}catch(e){}
   if(!CATS.find(c=>c.id===cur))cur=CATS[0].id;
   try{localStorage.setItem(PK,JSON.stringify({p:Object.fromEntries(CATS.filter(c=>c.p!==null).map(c=>[c.id,c.p])),pp:nas.pp}));localStorage.setItem(IK,JSON.stringify(Object.fromEntries(CATS.map(c=>[c.id,c.items]))))}catch(e){}
@@ -939,7 +981,7 @@ function lovePhoto(){let st={n:0,t:4};try{const r=JSON.parse(localStorage.getIte
 })();
 /* ===== SYNC (Supabase, local-first) ===== */
 const SBU="https://pyokyknwgcjvtmvhnfob.supabase.co",SBK="sb_publishable_AMdfJx5BEeRFHY_pZ1l3fw_QoHM1GJs",SBEMAIL="admin@abelosklep.pl";
-const SK={days:{lk:DK,t:"days"},projs:{lk:PRK,t:"arr"},nts:{lk:NK,t:"arr"},prices:{lk:PK,t:"map"},items:{lk:IK,t:"map"},cats:{lk:CK,t:"map"},photos:{lk:PHK,t:"map"},tiles:{lk:TLK,t:"map"}};
+const SK={days:{lk:DK,t:"days"},projs:{lk:PRK,t:"arr"},nts:{lk:NK,t:"arr"},prices:{lk:PK,t:"map"},items:{lk:IK,t:"map"},cats:{lk:CK,t:"map"},photos:{lk:PHK,t:"map"},tiles:{lk:TLK,t:"map"},stock:{lk:STKK,t:"map"}};
 const SMK="sprzedaz-sync-meta",SSK="sprzedaz-sb-session";
 const hs=v=>{const s=typeof v==="string"?v:JSON.stringify(v);let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+":"+h};
 const cntMap=d=>{const m={};(d.sales||[]).forEach(x=>{const k=JSON.stringify([x.c,x.i,x.p]);m[k]=(m[k]||0)+1});return m};
@@ -1056,12 +1098,13 @@ function appReload(){
  try{CATS.length=0;JSON.parse(DEF_CATS).forEach(c=>CATS.push(c));
   try{const r=JSON.parse(localStorage.getItem(CK)||"null");if(r){(r.custom||[]).forEach(id=>{if(!CATS.find(c=>c.id===id))CATS.push({id,n:"Kategoria",p:0,items:[],custom:true})});CATS.forEach(c=>{if(r.names&&r.names[c.id])c.n=r.names[c.id]});ordCats(r.order)}}catch(e){}
   try{PH=JSON.parse(localStorage.getItem(PHK)||"{}")||{}}catch(e){PH={}}
+  try{STK=JSON.parse(localStorage.getItem(STKK)||"{}")||{};if(typeof STK!=="object"||Array.isArray(STK))STK={}}catch(e){STK={}}
   try{const r=JSON.parse(localStorage.getItem(IK)||"null");if(r)CATS.forEach(c=>{if(Array.isArray(r[c.id]))c.items=r[c.id]})}catch(e){}
   try{const r=JSON.parse(localStorage.getItem(PK)||"null");if(r){CATS.forEach(c=>{if(c.p!==null&&r.p&&r.p[c.id]>=0)c.p=r.p[c.id]});if(r.pp&&typeof r.pp==="object")Object.assign(CATS.find(c=>c.id==="nas").pp,r.pp)}}catch(e){}
   try{const d=JSON.parse(localStorage.getItem(DK)||"null");days=Array.isArray(d)?d:[]}catch(e){}
   try{const d=JSON.parse(localStorage.getItem(NK)||"null");nts=Array.isArray(d)?d:[]}catch(e){}
   try{const d=JSON.parse(localStorage.getItem(PRK)||"null");projs=Array.isArray(d)?d:[]}catch(e){}
-  TL={sales:"Sprzedaż",proj:"Projekty",notes:"Notatnik"};
+  TL={sales:"Sprzedaż",proj:"Projekty",notes:"Notatnik",stock:"Stock"};
   try{const r=JSON.parse(localStorage.getItem(TLK)||"null");if(r){if(r.sales)TL.sales=String(r.sales);if(r.proj)TL.proj=String(r.proj);if(r.notes)TL.notes=String(r.notes);ldTL(r)}}catch(e){}
   if(openId!==null){const d=days.find(x=>x.id===openId);if(d)sales=d.sales;else{openId=null;sales=[]}}
   if(openP!==null&&!projs.find(p=>p.id===openP))openP=null;
