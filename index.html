@@ -345,9 +345,9 @@ if(!Array.isArray(projs))projs=[];
 let _warnAt=0;
 function warnSave(){const t=Date.now();if(t-_warnAt<8000)return;_warnAt=t;const d=document.createElement("div");d.textContent="Nie udało się zapisać danych. Brak miejsca. Zrób eksport i usuń część zdjęć.";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:200;background:#b3261e;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 function save(){let ok=true;
- try{localStorage.setItem(DK,JSON.stringify(days))}catch(e){ok=false}
- try{localStorage.setItem(PRK,JSON.stringify(projs))}catch(e){ok=false}
- try{localStorage.setItem(NK,JSON.stringify(nts))}catch(e){ok=false}
+ try{if(!safeSet(DK,JSON.stringify(days)))ok=false}catch(e){ok=false}
+ try{if(!safeSet(PRK,JSON.stringify(projs)))ok=false}catch(e){ok=false}
+ try{if(!safeSet(NK,JSON.stringify(nts)))ok=false}catch(e){ok=false}
  if(!ok)warnSave();return ok}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const $=id=>document.getElementById(id);
@@ -808,11 +808,15 @@ function showQR(){
  const c=mkEl("p","","linktr.ee/abelopracownia");c.style.textAlign="center";c.style.margin="12px 0 0";pn.appendChild(c);
  o.appendChild(pn);document.body.appendChild(o);
 }
-function persistAll(){const nas=CATS.find(c=>c.id==="nas");
- try{localStorage.setItem(PK,JSON.stringify(pricesObj()));
-  localStorage.setItem(IK,JSON.stringify(Object.fromEntries(CATS.map(c=>[c.id,c.items]))));
-  localStorage.setItem(CK,JSON.stringify({names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)}));
-  localStorage.setItem(PHK,JSON.stringify(PH))}catch(e){}
+function safeSet(k,v){for(;;){try{localStorage.setItem(k,v);return true}catch(e){
+  if(k===TRK||!TR.length)return false;
+  let x=TR.findIndex(t=>t.t==="snap");if(x<0)x=0;TR.splice(x,1);try{localStorage.setItem(TRK,JSON.stringify(TR))}catch(e2){}}}}
+function persistAll(){let ok=true;
+ if(!safeSet(PHK,JSON.stringify(PH)))ok=false;
+ try{if(!safeSet(PK,JSON.stringify(pricesObj())))ok=false}catch(e){ok=false}
+ try{if(!safeSet(IK,JSON.stringify(Object.fromEntries(CATS.map(c=>[c.id,c.items])))))ok=false}catch(e){ok=false}
+ try{if(!safeSet(CK,JSON.stringify({names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)})))ok=false}catch(e){ok=false}
+ if(!ok)warnSave();
  save()}
 function buildBackup(){return{app:"abelo-sprzedaz",v:1,at:new Date().toISOString(),days,projs,nts,tiles:TL,
  cats:{names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)},
