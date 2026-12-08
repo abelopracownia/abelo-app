@@ -783,6 +783,7 @@ function prodView(b,o){
    else{const dl=mkEl("button","ad","Usuń kategorię");dl.style.marginTop="8px";dl.onclick=()=>{if(d.isNew)D.splice(D.indexOf(d),1);else d.del=true;dt.remove()};bd.appendChild(dl)}}
   dt._d=d;dt.appendChild(bd);return dt};
  D.forEach(d=>b.appendChild(mkCat(d)));
+ b.addEventListener("toggle",e=>{const t=e.target;if(t.tagName==="DETAILS"&&t.open)[...b.children].forEach(x=>{if(x!==t&&x.tagName==="DETAILS"&&x.open)x.open=false})},true);
  const ac=mkEl("button","ad","+ Dodaj kategorię");ac.style.margin="4px 0 14px";
  ac.onclick=()=>{const d={c:{id:"k"+Date.now(),n:"",p:0,items:[],custom:true},name:"",items:[],isNew:true};D.push(d);const dt=mkCat(d);b.insertBefore(dt,ac);dt.open=true;dt.querySelector("input").focus()};
  b.appendChild(ac);
@@ -895,8 +896,9 @@ function openMenu(){
   const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.innerHTML=IC[k];a.setAttribute("aria-label",t);a.title=t;sc.appendChild(a)});
  const qb=document.createElement("button");qb.type="button";qb.innerHTML=QRIC;qb.setAttribute("aria-label","Kod QR");qb.title="Kod QR";qb.onclick=showQR;sc.appendChild(qb);
  const tw=mkEl("div","tm");
- const acc=(title,fill)=>{const ex=mkEl("div","ac"),eh=mkEl("button","ah",title),eb=mkEl("div","acb");let eo=false;eb.style.display="none";eh.setAttribute("aria-expanded","false");eh.style.marginTop="8px";
-  eh.onclick=()=>{eo=!eo;ex.classList.toggle("open",eo);eb.style.display=eo?"":"none";eh.setAttribute("aria-expanded",eo?"true":"false")};
+ const accs=[];const acc=(title,fill)=>{const ex=mkEl("div","ac"),eh=mkEl("button","ah",title),eb=mkEl("div","acb");let eo=false;eb.style.display="none";eh.setAttribute("aria-expanded","false");eh.style.marginTop="8px";
+  const set=v=>{eo=v;ex.classList.toggle("open",eo);eb.style.display=eo?"":"none";eh.setAttribute("aria-expanded",eo?"true":"false")};
+  accs.push(set);eh.onclick=()=>{const v=!eo;accs.forEach(f=>f(false));set(v)};
   fill(eb);ex.append(eh,eb);tw.appendChild(ex)};
  acc("Ustawienia",eb=>{themeView(eb);picView(eb);tilesView(eb)});
  acc("Kosz",eb=>trashView(eb));
