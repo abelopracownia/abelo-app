@@ -299,7 +299,7 @@ function big(o,k){return o===LS&&BK[k]!==undefined}
 Storage.prototype.getItem=function(k){if(big(this,k)){if(mode==="idb")return C[k]===undefined?null:C[k];if(mode==="wait"&&pend[k]!==undefined)return pend[k]}return GET.call(this,k)};
 Storage.prototype.setItem=function(k,v){if(big(this,k)){v=String(v);if(mode==="idb"){C[k]=v;put(k,v);return}if(mode==="wait"){pend[k]=v;return}}return SET.call(this,k,v)};
 Storage.prototype.removeItem=function(k){if(big(this,k)){if(mode==="idb"||mode==="wait"){Storage.prototype.setItem.call(this,k,BK[k]);return}}return REM.call(this,k)};
-function warn(){try{window.warnSave&&warnSave()}catch(e){}}
+window.__bigMode=function(){return mode};function warn(){try{window.warnSave&&warnSave("zapis IndexedDB")}catch(e){}}
 function put(k,v){if(!db||last[k]===v)return;last[k]=v;try{var t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.onerror=t.onabort=function(){last[k]=undefined;warn()}}catch(e){last[k]=undefined;warn()}}
 function pj(s,d){try{var x=JSON.parse(s);return x==null?d:x}catch(e){return d}}
 function merge(k,a,b,c){if(k==="sprzedaz-photos-v1"){var o={};[a,b,c].forEach(function(s){var x=pj(s,{});if(x&&typeof x==="object"&&!Array.isArray(x))for(var i in x)o[i]=x[i]});return JSON.stringify(o)}
@@ -372,12 +372,12 @@ const NK="sprzedaz-notes-v1";let nts=[];try{nts=JSON.parse(localStorage.getItem(
 const PRK="sprzedaz-projects-v1";let projs=[];try{projs=JSON.parse(localStorage.getItem(PRK)||"[]")||[]}catch(e){}
 if(!Array.isArray(projs))projs=[];
 let _warnAt=0;
-function warnSave(){const t=Date.now();if(t-_warnAt<8000)return;_warnAt=t;const d=document.createElement("div");d.textContent="Nie udało się zapisać danych. Brak miejsca. Zrób eksport i usuń część zdjęć.";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:200;background:#b3261e;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
-function save(){let ok=true;
- try{if(!safeSet(DK,JSON.stringify(days)))ok=false}catch(e){ok=false}
- try{if(!safeSet(PRK,JSON.stringify(projs)))ok=false}catch(e){ok=false}
- try{if(!safeSet(NK,JSON.stringify(nts)))ok=false}catch(e){ok=false}
- if(!ok)warnSave();return ok}
+function warnSave(w){const t=Date.now();if(t-_warnAt<8000)return;_warnAt=t;const d=document.createElement("div");d.textContent="Nie udało się zapisać danych. Brak miejsca. Zrób eksport i usuń część zdjęć. ["+(w||"?")+" | tryb: "+(window.__bigMode?__bigMode():"?")+"]";d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:200;background:#b3261e;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+function save(){let ok=true,fl=[];
+ try{if(!safeSet(DK,JSON.stringify(days))){ok=false;fl.push("dni")}}catch(e){ok=false;fl.push("dni")}
+ try{if(!safeSet(PRK,JSON.stringify(projs))){ok=false;fl.push("projekty")}}catch(e){ok=false;fl.push("projekty")}
+ try{if(!safeSet(NK,JSON.stringify(nts))){ok=false;fl.push("notatki")}}catch(e){ok=false;fl.push("notatki")}
+ if(!ok)warnSave(fl.join(","));return ok}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 const $=id=>document.getElementById(id);
 const cnt=(c,i)=>sales.filter(s=>s.c===c&&s.i===i).length;
@@ -561,7 +561,7 @@ function stockSheet(c,i){const k=c.id+"|"+i,ph=PH[k];const o=mkEl("div","ov mid"
  const d=mkEl("button","shb dng","Usuń produkt");let ask2=false;d.onclick=()=>{if(!ask2){ask2=true;d.textContent="Na pewno? Trafi do Kosza";return}o.remove();delItem(c,i)};col.appendChild(d);
  pn.appendChild(col);o.appendChild(pn);document.body.appendChild(o)}
 function stockPhoto(c,i,q){const ph=PH[c.id+"|"+i];const o=mkEl("div","ov mid"),pn=mkEl("div","dp pv");o.onclick=e=>{if(e.target===o)o.remove()};
- if(ph){const w=mkEl("div","pvw");const im=document.createElement("img");im.src=ph;im.alt=i;if(q<=0)im.className="zs";w.appendChild(im);const x=mkEl("button","pvx","×");x.setAttribute("aria-label","Usuń zdjęcie");x.onclick=()=>{o.remove();delPhoto(c,i)};w.appendChild(x);pn.appendChild(w)}else{const g=mkEl("div","sgray");if(q<=0)g.classList.add("zs");pn.appendChild(g)}
+ if(ph){const w=mkEl("div","pvw");const im=document.createElement("img");im.src=ph;im.alt=i;if(q<=0)im.className="zs";w.appendChild(im);pn.appendChild(w)}else{const g=mkEl("div","sgray");if(q<=0)g.classList.add("zs");pn.appendChild(g)}
  pn.appendChild(mkEl("div","sname",i));
  o.appendChild(pn);document.body.appendChild(o)}
 let stkCat=null;
@@ -599,13 +599,14 @@ function renderStock(){
     inp.onblur=()=>fin(true);inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape")fin(false)};pc.replaceWith(inp);inp.focus();inp.select()};row.appendChild(pc)}
   else if(pr)cd.appendChild(mkEl("div","stp0",pr+" zł"));
   const sq=mkEl("button","stq",String(q));sq.setAttribute("aria-label","Ilość: "+i);
-  sq.onclick=()=>{const inp=document.createElement("input");inp.type="number";inp.inputMode="numeric";inp.min="0";inp.step="1";inp.className="stq";inp.value=q;let dn=0;
+  if(!STE){sq.style.pointerEvents="none";sq.tabIndex=-1}
+  else sq.onclick=()=>{const inp=document.createElement("input");inp.type="number";inp.inputMode="numeric";inp.min="0";inp.step="1";inp.className="stq";inp.value=q;let dn=0;
    const fin=ok=>{if(dn)return;dn=1;if(ok){const n=parseInt(inp.value,10);if(isFinite(n)&&n>=0){STK[key]=n+(soldMap()[key]||0);svSTK()}}render()};
    inp.onblur=()=>fin(true);inp.onkeydown=e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape"){dn=0;fin(false)}};sq.replaceWith(inp);inp.focus();inp.select()};
   row.appendChild(sq);cd.appendChild(row);g.appendChild(cd);
   if(STNEW===key){STNEW=null;setTimeout(()=>{const n=cd.querySelector(".stn");if(n&&n.onclick){n.onclick();cd.scrollIntoView({block:"center"})}},30)}});
- if(STE){const ad=mkEl("button","pc stadd");ad.setAttribute("aria-label","Dodaj produkt");ad.appendChild(mkEl("div","pb ph0","+"));ad.appendChild(mkEl("div","stn","Dodaj produkt"));ad.onclick=()=>addItem(cat);g.appendChild(ad);
-  makeSortable(g,{item:".stc",grid:true,horiz:true,handle:t=>!t.closest("input,.stm"),drop:els=>{const m=els.map(x=>x.dataset.i).filter(x=>cat.items.includes(x));if(m.length===cat.items.length){cat.items=m;persistAll()}render()}})}
+ if(STE){const ad=mkEl("button","pc stadd");ad.setAttribute("aria-label","Dodaj produkt");ad.appendChild(mkEl("div","pb ph0","+"));ad.appendChild(mkEl("div","stn","Dodaj produkt"));ad.onclick=()=>addItem(cat);g.appendChild(ad)}
+ makeSortable(g,{item:".stc",grid:true,horiz:true,handle:t=>!t.closest("input,.stm"),drop:els=>{const m=els.map(x=>x.dataset.i).filter(x=>cat.items.includes(x));if(m.length===cat.items.length){cat.items=m;persistAll()}render()}});
  v.appendChild(g);
  if(STE&&cat.custom){const used=days.some(dy=>dy.sales.some(s=>s.c===cat.id));
   if(used)v.appendChild(mkEl("p","stnote","Ta kategoria ma sprzedaż, więc nie można jej usunąć."));
@@ -845,12 +846,12 @@ function showQR(){
 function safeSet(k,v){for(;;){try{localStorage.setItem(k,v);return true}catch(e){
   if(k===TRK||!TR.length)return false;
   let x=TR.findIndex(t=>t.t==="snap");if(x<0)x=0;TR.splice(x,1);try{localStorage.setItem(TRK,JSON.stringify(TR))}catch(e2){}}}}
-function persistAll(){let ok=true;
- if(!safeSet(PHK,JSON.stringify(PH)))ok=false;
- try{if(!safeSet(PK,JSON.stringify(pricesObj())))ok=false}catch(e){ok=false}
+function persistAll(){let ok=true,fl=[];
+ if(!safeSet(PHK,JSON.stringify(PH))){ok=false;fl.push("zdjecia")}
+ try{if(!safeSet(PK,JSON.stringify(pricesObj()))){ok=false;fl.push("ceny")}}catch(e){ok=false;fl.push("ceny")}
  try{if(!safeSet(IK,JSON.stringify(Object.fromEntries(CATS.map(c=>[c.id,c.items])))))ok=false}catch(e){ok=false}
  try{if(!safeSet(CK,JSON.stringify({names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)})))ok=false}catch(e){ok=false}
- if(!ok)warnSave();
+ if(!ok)warnSave(fl.join(","));
  save()}
 function buildBackup(){return{app:"abelo-sprzedaz",v:1,at:new Date().toISOString(),days,projs,nts,tiles:TL,
  cats:{names:Object.fromEntries(CATS.map(c=>[c.id,c.n])),custom:CATS.filter(c=>c.custom).map(c=>c.id),order:CATS.map(c=>c.id)},
