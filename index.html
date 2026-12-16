@@ -1182,7 +1182,7 @@ function openMenu(){
  acc("Ustawienia",eb=>{themeView(eb);picView(eb);tilesView(eb)});
  acc("Kosz",eb=>trashView(eb));
  acc("Developer Tools",eb=>{eb.appendChild(mkEl("div","sh","Kopia danych")).style.margin="14px 0 8px";dataView(eb,o);syncView(eb)});
- pn.append(h,sc,...(RPG_ON?[rpCard()]:[]),...(TEL.length?[telCard()]:[]),tw,mkEl("div","mfoot","by Kotek with love 4 Dzióbek 💜"),(()=>{const v=mkEl("div","","Wersja V11 · build 10 · zdjęcia: "+(window.__bigMode?__bigMode():"?"));v.style.cssText="text-align:center;font-size:11px;color:var(--mut);opacity:.6;margin-top:6px";return v})());o.appendChild(pn);document.body.appendChild(o);
+ pn.append(h,sc,...(RPG_ON?[rpCard()]:[]),...(TEL.length?[telCard()]:[]),tw,mkEl("div","mfoot","by Kotek with love 4 Dzióbek 💜"),(()=>{const v=mkEl("div","","Wersja V11 · build 11 · zdjęcia: "+(window.__bigMode?__bigMode():"?"));v.style.cssText="text-align:center;font-size:11px;color:var(--mut);opacity:.6;margin-top:6px";return v})());o.appendChild(pn);document.body.appendChild(o);
 }
 function migLotr(){const O="ŁOTR",N="LOTR",nas=CATS.find(c=>c.id==="nas");const had=nas.items.includes(O)||nas.pp[O]!==undefined||!!PH["nas|"+O]||days.some(d=>d.sales.some(x=>x.c==="nas"&&x.i===O));
  nas.items=nas.items.map(x=>x===O?N:x).filter((x,k,a)=>a.indexOf(x)===k);
