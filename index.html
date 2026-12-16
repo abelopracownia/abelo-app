@@ -464,7 +464,7 @@ function ptelSection(p,host){
   ab.onclick=add;pi.onkeydown=e=>{if(e.key==="Enter")add()};
   if(!p.tel.length){fo.append(ni,pi,ab);box.appendChild(fo)}};
  draw()}
-const APP_BUILD=13;
+const APP_BUILD=16;
 const RPG_ON=false; /* system XP/RPG: true = włączony */
 const RPK="sprzedaz-rpg-v1";
 const STATS=[["sil","Siła","💪"],["nau","Nauka","📚"],["kre","Kreatywność","🎨"],["cha","Charyzma","✨"],["bie","Biznes","💼"],["wyt","Wytrwałość","🛡️"]];
@@ -702,13 +702,26 @@ function moveItem(c,i,t){const ko=c.id+"|"+i,nn=uniq(t.items,i),kn=t.id+"|"+nn,q
  if(!(t.p!==null&&pr===t.p)){t.pp=t.pp||{};t.pp[nn]=pr}
  c.items=c.items.filter(x=>x!==i);if(c.pp)delete c.pp[i];delete STK[ko];if(q>0)STK[kn]=q;
  svSTK();persistAll();stkCat=t.id;render();stToast("Przeniesiono do: "+t.n)}
-function pickPhoto(c,i){const k=c.id+"|"+i;document.querySelectorAll("input.stfi").forEach(e=>e.remove());
- const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.className="stfi";fi.style.display="none";document.body.appendChild(fi);
- let fired=false;fi.onchange=()=>{fired=true;const f=fi.files[0];fi.remove();if(!f)return;stToast("Przetwarzam zdjęcie…");shrink(f,u=>{if(!u){stToast("Nie udało się wczytać zdjęcia ("+(f.type||"nieznany format")+").");return}
+function phLog(m){try{localStorage.setItem("sprzedaz-phlog",new Date().toTimeString().slice(0,8)+" "+m)}catch(e){}}
+window.__nativePhoto=function(k,u){
+ if(!u||u==="cancel"){phLog("natywny: anulowano");return}
+ if(String(k).indexOf("P:")===0){const pr=projs.find(x=>String(x.id)===String(k).slice(2));if(u.indexOf("err:")===0){phLog("projekt "+u);stToast("Nie udało się wczytać zdjęcia: "+u.slice(4));return}
+  if(!pr){phLog("projekt: brak id");return}pr.photos=pr.photos||[];pr.photos.push(u);
+  try{localStorage.setItem(PRK,JSON.stringify(projs))}catch(e){pr.photos.pop();phLog("projekt: brak miejsca");stToast("Brak miejsca na kolejne zdjęcia. Usuń kilka lub zrób eksport danych.");return}
+  save();phLog("projekt: dodano "+u.length+" znaków");try{if(openP!==null&&typeof renderProj==="function"&&document.querySelector(".pg"))renderProj();else render()}catch(e){render()}stToast("Zdjęcie dodane");return}
+ if(u.indexOf("err:")===0){phLog("natywny "+u);stToast("Nie udało się wczytać zdjęcia: "+u.slice(4));return}
+ phLog("natywny: "+u.length+" znaków");
+ const tot=Object.keys(PH).reduce((a,x)=>a+(x===k?0:PH[x].length),0)+u.length;
+ if(tot>30000000){stToast("Limit zdjęć osiągnięty. Usuń kilka zdjęć.");return}
+ try{PH[k]=u;persistAll();render();phLog("natywny: zapisano OK");stToast("Zdjęcie dodane")}catch(e){phLog("natywny zapis błąd "+(e&&e.message));stToast("Błąd zapisu zdjęcia")}};
+function pickPhoto(c,i){const k=c.id+"|"+i;phLog("klik: otwieram wybór");
+ if(window.AndroidBridge&&typeof AndroidBridge.pickImage==="function"){try{AndroidBridge.pickImage(k);phLog("natywny wybór");return}catch(e){phLog("natywny wybór błąd")}}document.querySelectorAll("input.stfi").forEach(e=>e.remove());
+ const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.className="stfi";fi.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.body.appendChild(fi);
+ let fired=false;fi.onchange=()=>{fired=true;const f=fi.files[0];fi.remove();if(!f){phLog("wybór bez pliku");return}phLog("plik: "+(f.type||"?")+" "+f.size+"B");stToast("Przetwarzam zdjęcie…");shrink(f,u=>{phLog(u?"zmniejszono "+u.length+" znaków":"shrink: błąd");if(!u){stToast("Nie udało się wczytać zdjęcia ("+(f.type||"nieznany format")+").");return}
   const tot=Object.keys(PH).reduce((a,x)=>a+(x===k?0:PH[x].length),0)+u.length;
   if(tot>30000000){stToast("Limit zdjęć osiągnięty. Usuń kilka zdjęć.");return}
-  try{PH[k]=u;persistAll();render();stToast("Zdjęcie dodane")}catch(e){stToast("Błąd zapisu zdjęcia: "+(e&&e.message||e))}})};
- const onf=()=>{window.removeEventListener("focus",onf);setTimeout(()=>{if(!fired&&fi.isConnected){stToast("Nie wybrano zdjęcia albo system nie przekazał pliku.");fi.remove()}},1500)};setTimeout(()=>window.addEventListener("focus",onf),300);fi.click()}
+  try{PH[k]=u;persistAll();render();phLog("zapisano OK");stToast("Zdjęcie dodane")}catch(e){phLog("zapis błąd "+(e&&e.message));stToast("Błąd zapisu zdjęcia: "+(e&&e.message||e))}})};
+ const onf=()=>{window.removeEventListener("focus",onf);setTimeout(()=>{if(!fired&&fi.isConnected){phLog("powrót bez zdarzenia change");stToast("Nie wybrano zdjęcia albo system nie przekazał pliku.");fi.remove()}},1500)};setTimeout(()=>window.addEventListener("focus",onf),300);fi.click()}
 function addCat(){const c={id:"k"+Date.now(),n:uniq(CATS.map(x=>x.n),"Nowa kategoria"),p:0,items:[],custom:true};CATS.push(c);stkCat=c.id;persistAll();render()}
 function delCat(c){const ph={},stk={};c.items.forEach(i=>{const k=c.id+"|"+i;if(PH[k])ph[i]=PH[k];if(k in STK)stk[i]=STK[k]});
  trAdd("cat",{cat:JSON.parse(JSON.stringify(c)),ph,stk,ix:CATS.indexOf(c)},c.n,0);
@@ -901,12 +914,12 @@ const bl=p.buy=p.buy||[];
  const gr=mkEl("div","pg");
  ph.forEach((u,ix)=>{const b=mkEl("button","pt");const im=document.createElement("img");im.src=u;im.alt="";b.appendChild(im);b.setAttribute("aria-label","Pokaż zdjęcie");b.onclick=()=>viewPhoto(p,ix);gr.appendChild(b)});
  const pa=mkEl("button","pt padd","+");pa.setAttribute("aria-label","Dodaj zdjęcie");
- const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.style.display="none";
+ const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.className="pfi";fi.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";document.querySelectorAll("input.pfi").forEach(e=>e.remove());document.body.appendChild(fi);
  fi.onchange=async()=>{const fs=[...fi.files];fi.value="";let fail="";
   for(const f of fs){const u=await new Promise(r=>shrink(f,r,900));if(!u){fail="Nie udało się wczytać zdjęcia.";continue}
    p.photos.push(u);try{localStorage.setItem(PRK,JSON.stringify(projs))}catch(e){p.photos.pop();fail="Brak miejsca na kolejne zdjęcia. Usuń kilka lub zrób eksport danych.";break}}
   save();renderProj();if(fail){const m=document.querySelector(".pm");if(m)m.textContent=fail}};
- pa.onclick=()=>fi.click();gr.append(pa,fi);d.appendChild(gr);d.appendChild(mkEl("p","err pm"));
+ pa.onclick=()=>{phLog("projekt: klik");if(window.AndroidBridge&&typeof AndroidBridge.pickImage==="function"){try{AndroidBridge.pickImage("P:"+p.id);return}catch(e){phLog("projekt: natywny błąd")}}fi.click()};gr.append(pa);d.appendChild(gr);d.appendChild(mkEl("p","err pm"));
  d.appendChild(mkEl("div","sh")).appendChild(mkEl("span","","Notatki"));
  const nl=mkEl("label","fld"),na=document.createElement("textarea");na.rows=3;na.value=p.notes||"";na.placeholder="Dodatkowe informacje";na.oninput=()=>{p.notes=na.value;save()};nl.appendChild(na);d.appendChild(nl);
  v.appendChild(d);
@@ -1185,7 +1198,7 @@ function openMenu(){
  acc("Kosz",eb=>trashView(eb));
  const devEx=acc("Developer Tools",eb=>{eb.appendChild(mkEl("div","sh","Kopia danych")).style.margin="14px 0 8px";dataView(eb,o);syncView(eb)});
  devEx.style.display="none";{let n=0,last=0;pn.addEventListener("pointerdown",()=>{const t=Date.now();n=(t-last<1500)?n+1:1;last=t;if(n>=3&&devEx.style.display==="none"){devEx.style.display="";n=0}})}
- pn.append(h,sc,...(RPG_ON?[rpCard()]:[]),...(TEL.length?[telCard()]:[]),tw,mkEl("div","mfoot","by Kotek with love 4 Dzióbek 💜"),(()=>{const v=mkEl("div","","Wersja V11 · build "+APP_BUILD+" · zdjęcia: "+(window.__bigMode?__bigMode():"?"));v.style.cssText="text-align:center;font-size:11px;color:var(--mut);opacity:.6;margin-top:6px";return v})());o.appendChild(pn);document.body.appendChild(o);
+ pn.append(h,sc,...(RPG_ON?[rpCard()]:[]),...(TEL.length?[telCard()]:[]),tw,mkEl("div","mfoot","by Kotek with love 4 Dzióbek 💜"),(()=>{const v=mkEl("div","","Wersja V11 · build "+APP_BUILD+" · zdjęcia: "+(window.__bigMode?__bigMode():"?")+" · log: "+(localStorage.getItem("sprzedaz-phlog")||"-"));v.style.cssText="text-align:center;font-size:11px;color:var(--mut);opacity:.6;margin-top:6px";return v})());o.appendChild(pn);document.body.appendChild(o);
 }
 function migLotr(){const O="ŁOTR",N="LOTR",nas=CATS.find(c=>c.id==="nas");const had=nas.items.includes(O)||nas.pp[O]!==undefined||!!PH["nas|"+O]||days.some(d=>d.sales.some(x=>x.c==="nas"&&x.i===O));
  nas.items=nas.items.map(x=>x===O?N:x).filter((x,k,a)=>a.indexOf(x)===k);
